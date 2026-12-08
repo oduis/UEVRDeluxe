@@ -1,6 +1,7 @@
 ﻿#region Usings
 using IniParser.Model;
 using System;
+using System.Diagnostics;
 using System.IO;
 #endregion
 
@@ -32,10 +33,23 @@ public static class AppUserSettings {
 			var parser = new IniParser.FileIniDataParser();
 
 			string iniFileName = GetINIFileName();
-			if (File.Exists(iniFileName))
-				settings = parser.ReadFile(iniFileName);
-			else
+			if (File.Exists(iniFileName)) {
+				try {
+					settings = parser.ReadFile(iniFileName);
+				} catch (Exception ex) {
+					settings = new IniData();
+					Debug.WriteLine($"Could not read user settings '{iniFileName}', resetting the file: {ex}");
+
+					try {
+						Directory.CreateDirectory(Path.GetDirectoryName(iniFileName));
+						parser.WriteFile(iniFileName, settings);
+					} catch (Exception writeEx) {
+						Debug.WriteLine($"Could not reset user settings '{iniFileName}': {writeEx}");
+					}
+				}
+			} else {
 				settings = new IniData();
+			}
 		}
 	}
 	#endregion
@@ -46,8 +60,8 @@ public static class AppUserSettings {
 	public const int DEFAULT_DELAY_BEFORE_INJECTION_SEC = 3;
 
 	public static int GetDelayBeforeInjectionSec() {
-		int delayBeforeInjectionSec = AppUserSettings.DEFAULT_DELAY_BEFORE_INJECTION_SEC;
-		string appSetting = AppUserSettings.Read("DelayBeforeInjectionSec");
+		int delayBeforeInjectionSec = DEFAULT_DELAY_BEFORE_INJECTION_SEC;
+		string appSetting = Read("DelayBeforeInjectionSec");
 		if (int.TryParse(appSetting, out int iAppSetting) && iAppSetting > 0) delayBeforeInjectionSec = iAppSetting;
 		return delayBeforeInjectionSec;
 	}
