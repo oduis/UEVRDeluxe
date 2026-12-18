@@ -63,8 +63,7 @@ public static class GameStoreManager {
 		allGames.AddRange(FindAllEAGames());
 		allGames.AddRange(FindAllWindowsUninstalls());
 
-		// Remove all games already VR by name. They are often on Unreal engine...
-		allGames.RemoveAll(g => g.Name.EndsWith(" VR", StringComparison.OrdinalIgnoreCase) || g.Name.Contains(" VR ", StringComparison.OrdinalIgnoreCase));
+		// Games already VR by name are no longer removed, but flagged (see VRGameDetector). The main page hides them by default.
 
 		// Remove Windows uninstall entries if another store already contains that folder (give priority to regular stores)
 		try {
@@ -90,7 +89,10 @@ public static class GameStoreManager {
 				&& cache.AllInstallations.All(c => allGames.Any(g => g.ID == c.ID && g.FolderPath == c.FolderPath))) {
 
 			Logger.Log.LogTrace($"Taking cached game installations returning {cache.FilteredInstallationIDs.Count} games");
-			return cache.AllInstallations.Where(i => cache.FilteredInstallationIDs.Contains(i.ID)).ToList();
+			var cachedGames = cache.AllInstallations.Where(i => cache.FilteredInstallationIDs.Contains(i.ID)).ToList();
+			await VRGameDetector.ApplyAsync(cachedGames);
+			gameInstallations = cachedGames;
+			return cachedGames;
 		}
 
 		// Need to rebuild cache
@@ -142,6 +144,9 @@ public static class GameStoreManager {
 					Logger.Log.LogTrace($"No UE directories found for {game.Name}");
 					continue;
 				}
+
+				// Native VR games: detected by name or by files (stored in the cache, so this runs on full scans only)
+				game.VRDetectionReason = VRGameDetector.DetectFromNameAndFiles(game, enumOptionsSubdirectories);
 
 				// The find the EXE
 				string[] exesPaths = Directory.GetFiles(game.FolderPath, "*.exe", enumOptionsSubdirectories);
@@ -270,6 +275,8 @@ public static class GameStoreManager {
 		allGames.RemoveAll(g => g.EXEName == null);
 
 		await File.WriteAllTextAsync(gameInstallationCachePath, JsonSerializer.Serialize(cache));
+
+		await VRGameDetector.ApplyAsync(allGames);
 
 		gameInstallations = allGames;
 
@@ -937,6 +944,30 @@ public class GameInstallation {
 	public string ShellLaunchPath { get; set; }
 
 	public DateTime? LastPlayed { get; set; }
+
+	/// <summary>Why this game was detected as native VR game by name or files (cached). Null if not.</summary>
+	public string VRDetectionReason { get; set; }
+
+	/// <summary>Detection from the Steam store (not part of the game cache, has its own cache)</summary>
+	[JsonIgnore]
+	public string SteamVRDetectionReason { get; set; }
+
+	/// <summary>Manual user decision. Null if the automatic detection applies.</summary>
+	[JsonIgnore]
+	public bool? IsVROverride { get; set; }
+
+	[JsonIgnore]
+	public string AutoVRDetectionReason => VRDetectionReason ?? SteamVRDetectionReason;
+
+	[JsonIgnore]
+	public bool IsVRAutoDetected => AutoVRDetectionReason != null;
+
+	/// <summary>Effective state: manual override wins over automatic detection</summary>
+	[JsonIgnore]
+	public bool IsVR => IsVROverride ?? IsVRAutoDetected;
+
+	[JsonIgnore]
+	public Microsoft.UI.Xaml.Visibility VRBadgeVisibility => IsVR ? Microsoft.UI.Xaml.Visibility.Visible : Microsoft.UI.Xaml.Visibility.Collapsed;
 }
 
 public enum GameStoreType {
@@ -950,7 +981,7 @@ public enum GameStoreType {
 
 /// <summary>Disk representation.</summary>
 internal class GameInstallationCache {
-	public const int LATEST_CACHE_STRUCTURE_VERSION = 2;
+	public const int LATEST_CACHE_STRUCTURE_VERSION = 3;  // 3: VRDetectionReason
 
 	/// <summary>What version was it built with?</summary>
 	/// <remarks>For future expansion, to determine if we'd need to recreate the cache because of structural changes.</remarks>

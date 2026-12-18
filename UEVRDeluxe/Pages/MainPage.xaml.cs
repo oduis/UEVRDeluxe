@@ -56,15 +56,15 @@ public sealed partial class MainPage : Page, IDisposable {
 
 			InitSort();
 
-			VM.Games = new System.Collections.ObjectModel.ObservableCollection<GameInstallation>(
-				await GameStoreManager.FindAllUEVRGamesAsync(false));
+			allGames = await GameStoreManager.FindAllUEVRGamesAsync(false);
+			VM.Games = new System.Collections.ObjectModel.ObservableCollection<GameInstallation>();
 			VM.PleaseWaitVisible = Visibility.Collapsed;
 			SortGames();
 
 			// Auto-Launch game?
 			string launchId = App.ConsumeLaunchGameId();
 			if (!string.IsNullOrWhiteSpace(launchId)) {
-				var gameToLaunch = VM.Games?.FirstOrDefault(g => g.ID == launchId);
+				var gameToLaunch = allGames?.FirstOrDefault(g => g.ID == launchId);
 
 				if (gameToLaunch != null) {
 					Logger.Log.LogInformation($"Auto-launching game {gameToLaunch.Name} ({launchId}) from command line");
@@ -128,6 +128,17 @@ public sealed partial class MainPage : Page, IDisposable {
 	void GamesView_ItemClick(object sender, ItemClickEventArgs e)
 		=> Frame.Navigate(typeof(GamePage), e.ClickedItem,
 			new SlideNavigationTransitionInfo { Effect = SlideNavigationTransitionEffect.FromRight });
+
+	/// <summary>Play button on a tile: opens the game page and starts it like a desktop shortcut does
+	/// (launch + inject, launch only for late injection, or inject if already running - as the profile says)</summary>
+	void QuickLaunch_Click(object sender, RoutedEventArgs e) {
+		var element = (FrameworkElement)sender;
+		if ((element.Tag ?? element.DataContext) is not GameInstallation game) return;
+
+		Logger.Log.LogInformation($"Quick launch {game.Name}");
+		Frame.Navigate(typeof(GamePage), new GameNavigationArgs { Game = game, AutoLaunch = true },
+			new SlideNavigationTransitionInfo { Effect = SlideNavigationTransitionEffect.FromRight });
+	}
 
 	void UEVRBackends_Click(object sender, RoutedEventArgs e)
 	=> Frame.Navigate(typeof(UEVRBackendsPage), null,
@@ -194,8 +205,7 @@ public sealed partial class MainPage : Page, IDisposable {
 
 			InitSort();
 			VM.Games.Clear();
-			var games = await GameStoreManager.FindAllUEVRGamesAsync(true);
-			foreach (var game in games) VM.Games.Add(game);
+			allGames = await GameStoreManager.FindAllUEVRGamesAsync(true);
 			VM.PleaseWaitVisible = Visibility.Collapsed;
 			SortGames();
 
@@ -217,26 +227,52 @@ public sealed partial class MainPage : Page, IDisposable {
 	static string sortBy = "recent";  // static so it survives back and forth
 
 	void InitSort() {
+		InitHideVR();
 		if (sortBy == "recent") rbSortRecent.IsChecked = true;
 		else rbSortName.IsChecked = true;
 	}
 	void SortRecentChecked(object sender, RoutedEventArgs e) { sortBy = "recent"; SortGames(); }
 	void SortNameChecked(object sender, RoutedEventArgs e) { sortBy = "name"; SortGames(); }
 
+	/// <summary>Filters (VR games) and sorts all games into the displayed list</summary>
 	void SortGames() {
-		if (VM.Games == null) return;
+		if (VM.Games == null || allGames == null) return;
 
 		Debug.WriteLine("Sort by " + sortBy);
 
-		// build a reference list. We only need it for sorting
+		bool hideVR = AppUserSettings.HideVRGames;
+		int vrCount = allGames.Count(g => g.IsVR);
+		VM.HideVRLabel = vrCount > 0 ? $"Hide VR games ({vrCount})" : "Hide VR games";
+
+		IEnumerable<GameInstallation> visible = hideVR ? allGames.Where(g => !g.IsVR) : allGames;
+
 		List<GameInstallation> sortedList;
 		if (sortBy == "recent")
-			sortedList = VM.Games.OrderByDescending(g => g.LastPlayed ?? new DateTime()).ThenBy(g => g.Name).ToList();
+			sortedList = visible.OrderByDescending(g => g.LastPlayed ?? new DateTime()).ThenBy(g => g.Name).ToList();
 		else
-			sortedList = VM.Games.OrderBy(g => g.Name).ToList();
+			sortedList = visible.OrderBy(g => g.Name).ToList();
 
-		// Do NOT recreated the ObservableCollection
-		for (int i = 0; i < sortedList.Count; i++) VM.Games.Move(VM.Games.IndexOf(sortedList[i]), i);
+		// Do NOT recreate the ObservableCollection
+		VM.Games.Clear();
+		foreach (var game in sortedList) VM.Games.Add(game);
+	}
+	#endregion
+
+	#region * VR filter
+	/// <summary>All found games, including the hidden VR ones</summary>
+	List<GameInstallation> allGames;
+	bool initializingHideVR;
+
+	void InitHideVR() {
+		initializingHideVR = true;
+		cbHideVR.IsChecked = AppUserSettings.HideVRGames;
+		initializingHideVR = false;
+	}
+
+	void HideVRChanged(object sender, RoutedEventArgs e) {
+		if (initializingHideVR) return;
+		AppUserSettings.HideVRGames = cbHideVR.IsChecked == true;
+		SortGames();
 	}
 	#endregion
 
@@ -276,7 +312,7 @@ public sealed partial class MainPage : Page, IDisposable {
 			exeName = Path.GetFileNameWithoutExtension(exeName);
 			Logger.Log.LogDebug($"Foreground EXE: {exeName}");
 
-			var foundGames = VM.Games.Where(g => string.Equals(g.EXEName, exeName, StringComparison.OrdinalIgnoreCase));
+			var foundGames = (allGames ?? []).Where(g => string.Equals(g.EXEName, exeName, StringComparison.OrdinalIgnoreCase));
 			if (foundGames.Count() != 1) {
 				Logger.Log.LogWarning($"{foundGames.Count()} games found, nothing to call");
 				return;
@@ -291,9 +327,9 @@ public sealed partial class MainPage : Page, IDisposable {
 
 	bool TryHandleAutoLaunch() {
 		string launchId = App.ConsumeLaunchGameId();
-		if (string.IsNullOrWhiteSpace(launchId) || VM.Games == null) return false;
+		if (string.IsNullOrWhiteSpace(launchId) || allGames == null) return false;
 
-		var gameToLaunch = VM.Games.FirstOrDefault(g => string.Equals(g.ID, launchId, StringComparison.OrdinalIgnoreCase));
+		var gameToLaunch = allGames.FirstOrDefault(g => string.Equals(g.ID, launchId, StringComparison.OrdinalIgnoreCase));
 		if (gameToLaunch == null) {
 			Logger.Log.LogWarning($"Launch argument game not found: {launchId}");
 			return false;

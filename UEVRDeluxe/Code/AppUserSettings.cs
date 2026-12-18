@@ -79,6 +79,20 @@ public static class AppUserSettings {
 		}
 	}
 
+	const string KEY_HIDE_VR_GAMES = "HideVRGames";
+
+	/// <summary>Hide native VR games in the game list (default: yes)</summary>
+	public static bool HideVRGames {
+		get {
+			string appSetting = Read(KEY_HIDE_VR_GAMES);
+			if (appSetting != null && bool.TryParse(appSetting, out bool value)) return value;
+			return true;
+		}
+		set {
+			Write(KEY_HIDE_VR_GAMES, value.ToString());
+		}
+	}
+
 	const string KEY_LINK_PROTOCOL = "LinkProtocol";
 
 	public static string LinkProtocol {

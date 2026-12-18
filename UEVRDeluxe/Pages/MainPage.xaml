@@ -17,9 +17,20 @@
 				<Grid.ColumnDefinitions>
 					<ColumnDefinition Width="Auto"/>
 					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="Auto" />
 				</Grid.ColumnDefinitions>
 				<Image Source="{x:Bind IconURL}" Width="116" Height="44" Stretch="UniformToFill" ImageFailed="GameIcon_ImageFailed" />
+				<Border Visibility="{x:Bind VRBadgeVisibility}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="2"
+						Background="{ThemeResource AccentFillColorDefaultBrush}" CornerRadius="3" Padding="4,0,4,1"
+						ToolTipService.ToolTip="Native VR game">
+					<TextBlock Text="VR" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+				</Border>
 				<TextBlock Grid.Column="1" Text="{x:Bind Name}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="18" Margin="12,0,3,3" />
+				<Button Grid.Column="2" Tag="{x:Bind}" Click="QuickLaunch_Click" Width="44" Height="44" Padding="0" CornerRadius="0"
+						Background="Transparent" BorderThickness="0"
+						ToolTipService.ToolTip="Quick launch: launch and/or inject as set in this game's UEVR profile">
+					<FontIcon Glyph="&#xE768;" FontSize="18" />
+				</Button>
 			</Grid>
 		</DataTemplate>
 	</Page.Resources>
@@ -39,13 +50,18 @@
 				<ColumnDefinition Width="Auto" />
 				<ColumnDefinition Width="Auto" />
 				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="Auto" />
 			</Grid.ColumnDefinitions>
 
 			<TextBlock Style="{StaticResource styPageHeader}" Margin="4,0,0,0">Select Your Installed Game</TextBlock>
 
-			<TextBlock Grid.Column="1" VerticalAlignment="Center">Sort by</TextBlock>
-			<RadioButton Grid.Column="2" x:Name="rbSortRecent" Checked="SortRecentChecked" Content="Recently played" Margin="16,0" />
-			<RadioButton Grid.Column="3" MinWidth="64" x:Name="rbSortName" Checked="SortNameChecked" Content="Name" />
+			<CheckBox Grid.Column="1" x:Name="cbHideVR" Content="{x:Bind VM.HideVRLabel, Mode=OneWay}" Margin="0,0,24,0" MinWidth="0"
+					  Checked="HideVRChanged" Unchecked="HideVRChanged"
+					  ToolTipService.ToolTip="Hide games that already support VR natively (detected automatically, or marked manually on the game page)" />
+
+			<TextBlock Grid.Column="2" VerticalAlignment="Center">Sort by</TextBlock>
+			<RadioButton Grid.Column="3" x:Name="rbSortRecent" Checked="SortRecentChecked" Content="Recently played" Margin="16,0" />
+			<RadioButton Grid.Column="4" MinWidth="64" x:Name="rbSortName" Checked="SortNameChecked" Content="Name" />
 		</Grid>
 
 		<TextBlock Grid.Row="1" Visibility="{x:Bind VM.PleaseWaitVisible, Mode=OneWay}"

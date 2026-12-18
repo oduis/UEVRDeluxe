@@ -35,6 +35,8 @@
 				<FontIcon Style="{StaticResource styBackLink}" />
 			</HyperlinkButton>
 			<TextBlock Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource styPageHeader}" Text="{x:Bind VM.GameInstallation.Name, Mode=OneWay}" />
+			<CheckBox VerticalAlignment="Center" Margin="24,0,0,0" MinWidth="0" Content="{x:Bind VM.IsVRGameLabel, Mode=OneWay}"
+					  IsChecked="{x:Bind VM.IsVRGame, Mode=TwoWay}" ToolTipService.ToolTip="{x:Bind VM.IsVRGameToolTip, Mode=OneWay}" />
 		</StackPanel>
 
 		<Border Grid.Row="1" Grid.RowSpan="2" Margin="36" Visibility="{x:Bind VM.NoProfileVisible, Mode=OneWay}" 

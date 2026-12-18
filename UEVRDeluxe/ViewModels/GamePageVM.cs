@@ -9,7 +9,42 @@ namespace UEVRDeluxe.ViewModels;
 
 public class GamePageVM : VMBase {
 	GameInstallation gameInstallation;
-	public GameInstallation GameInstallation { get => gameInstallation; set => Set(ref gameInstallation, value); }
+	public GameInstallation GameInstallation {
+		get => gameInstallation;
+		set => Set(ref gameInstallation, value, [nameof(IsVRGame), nameof(IsVRGameLabel), nameof(IsVRGameToolTip)]);
+	}
+
+	/// <summary>Manually mark as native VR game (hidden from the main list if the filter is on)</summary>
+	public bool IsVRGame {
+		get => gameInstallation?.IsVR ?? false;
+		set {
+			if (gameInstallation == null || gameInstallation.IsVR == value) return;
+			try {
+				VRGameDetector.SetManual(gameInstallation, value);
+			} catch (Exception ex) {
+				Logger.Log.LogError(ex, "Failed to save VR state");
+			}
+			OnPropertyChanged(nameof(IsVRGame));
+			OnPropertyChanged(nameof(IsVRGameLabel));
+			OnPropertyChanged(nameof(IsVRGameToolTip));
+		}
+	}
+
+	public string IsVRGameLabel {
+		get {
+			if (gameInstallation == null) return "VR game";
+			if (gameInstallation.IsVROverride.HasValue) return "VR game (set manually)";
+			return gameInstallation.IsVRAutoDetected ? "VR game (auto-detected)" : "VR game";
+		}
+	}
+
+	public string IsVRGameToolTip {
+		get {
+			string auto = gameInstallation?.AutoVRDetectionReason;
+			string detection = auto != null ? $"Auto-detection: {auto}." : "Auto-detection: not a VR game.";
+			return "Mark this game as native VR game. VR games are hidden from the game list when \"Hide VR games\" is checked.\n" + detection;
+		}
+	}
 
 	LocalProfile localProfile;
 	public LocalProfile LocalProfile {
