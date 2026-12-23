@@ -1,6 +1,6 @@
 {
 	"app": "UEVR Easy Injector",
-	"version": "3.5.1.0",
-	"releaseNotes": "Support for the new EPIC preview launcher.",
+	"version": "3.5.2.0",
+	"releaseNotes": "Stability improvements for voice commands (Atomic Heart)",
 	"webURL": "https://github.com/oduis/UEVRDeluxe/releases/"
 }

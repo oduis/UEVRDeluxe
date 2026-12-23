@@ -121,42 +121,56 @@ public class VoiceCommandRecognizer {
 		SpeechRecognized?.Invoke(this, recognizedText, args.Result.Confidence);
 
 		if (!string.IsNullOrEmpty(exeName) && mapCommand2KeyCodes.TryGetValue(recognizedText, out int[] vks)) {
-			// Check if the foreground window belongs to the game process
-			IntPtr foregroundWindow = Win32.GetForegroundWindow();
-			Win32.GetWindowThreadProcessId(foregroundWindow, out uint foregroundProcessId);
-			var process = Process.GetProcessById((int)foregroundProcessId);
+			try {
+				// Check if the foreground window belongs to the game process
+				IntPtr foregroundWindow = Win32.GetForegroundWindow();
+				Win32.GetWindowThreadProcessId(foregroundWindow, out uint foregroundProcessId);
+				var process = Process.GetProcessById((int)foregroundProcessId);
 
-			if (process.ProcessName.Equals(exeName, StringComparison.OrdinalIgnoreCase)) {
-				if (vks.Length == 1 && vks[0] == DUMMYKEYCODE_INJECT) {
-					InjectRequested?.Invoke();
-					if (stopAfterInjected) Stop();
-				} else {
-					for (int i = 0; i < vks.Length; i++) {
-						var inputs = new INPUT[] {
-							new() {
-								type = Win32.INPUT_KEYBOARD,
-								u = new InputUnion {
-									ki = new KEYBDINPUT {
-										wVk = (ushort)vks[i]
+				if (process.ProcessName.Equals(exeName, StringComparison.OrdinalIgnoreCase)) {
+					if (vks.Length == 1 && vks[0] == DUMMYKEYCODE_INJECT) {
+						InjectRequested?.Invoke();
+						if (stopAfterInjected) Stop();
+					} else {
+						for (int i = 0; i < vks.Length; i++) {
+							ushort vk = (ushort)(vks[i] & 0xff);
+
+							var keyDown = new INPUT[] {
+								new() {
+									type = Win32.INPUT_KEYBOARD,
+									u = new InputUnion {
+										ki = new KEYBDINPUT { wVk = vk }
 									}
 								}
-							},
-							new() {
-								type = Win32.INPUT_KEYBOARD,
-								u = new InputUnion {
-									ki = new KEYBDINPUT {
-										wVk = (ushort)vks[i],
-										dwFlags = Win32.KEYEVENTF_KEYUP
+							};
+
+							uint sent = Win32.SendInput(1, keyDown, Marshal.SizeOf(typeof(INPUT)));
+							if (sent != 1)
+								Logger.Log.LogWarning($"SendInput key-down failed for {recognizedText}: VK {vk}, sent {sent}");
+
+							await Task.Delay(20);  // Seems to be important in some settings
+
+							var keyUp = new INPUT[] {
+								new() {
+									type = Win32.INPUT_KEYBOARD,
+									u = new InputUnion {
+										ki = new KEYBDINPUT { wVk = vk, dwFlags = Win32.KEYEVENTF_KEYUP }
 									}
 								}
-							}
-						};					
+							};
 
-						Win32.SendInput((uint)inputs.Length, inputs, Marshal.SizeOf(typeof(INPUT)));
+							sent = Win32.SendInput(1, keyUp, Marshal.SizeOf(typeof(INPUT)));
+							if (sent != 1)
+								Logger.Log.LogWarning($"SendInput key-up failed for {recognizedText}: VK {vk}, sent {sent}");
 
-						if (i < vks.Length - 1) await Task.Delay(keyPressDelayMS);
+							if (i < vks.Length - 1) await Task.Delay(keyPressDelayMS);
+						}
 					}
+				} else {
+					Logger.Log.LogTrace($"Command {recognizedText} ignored: foreground process is {process.ProcessName}, expected {exeName}");
 				}
+			} catch (Exception ex) {
+				Logger.Log.LogWarning(ex, $"Failed to process voice command: {recognizedText}");
 			}
 		}
 	}
