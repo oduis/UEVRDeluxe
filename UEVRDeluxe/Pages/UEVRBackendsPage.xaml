@@ -60,125 +60,150 @@
 			To choose the backend for a specific game, open the "Edit profile" page after selecting a game.
 		</TextBlock>
 
-		<StackPanel Grid.Row="2" Spacing="12">
-			<Border Style="{StaticResource BackendCardStyle}">
-				<Grid ColumnDefinitions="*,200,200,180" ColumnSpacing="32">
-					<StackPanel Grid.Column="0">
-						<TextBlock Text="Praydog" Style="{StaticResource BackendTitleStyle}" />
-						<TextBlock Style="{StaticResource BackendDescriptionStyle}">
+		<ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+			<StackPanel Spacing="12">
+				<Border Style="{StaticResource BackendCardStyle}">
+					<Grid ColumnDefinitions="*,200,200,180" ColumnSpacing="32">
+						<StackPanel Grid.Column="0">
+							<TextBlock Text="Praydog" Style="{StaticResource BackendTitleStyle}" />
+							<TextBlock Style="{StaticResource BackendDescriptionStyle}">
 							Original UEVR version. Most widely used, but may have issues with games using the latest Unreal Engine version.
-						</TextBlock>
-					</StackPanel>
+							</TextBlock>
+						</StackPanel>
 
-					<StackPanel Grid.Column="1" VerticalAlignment="Center">
-						<TextBlock Text="Installed version" Style="{StaticResource MetadataCaptionStyle}" />
-						<TextBlock Text="{x:Bind VM.PraydogInstalled, Mode=OneWay}" Style="{StaticResource MetadataValueStyle}" />
-					</StackPanel>
+						<StackPanel Grid.Column="1" VerticalAlignment="Center">
+							<TextBlock Text="Installed version" Style="{StaticResource MetadataCaptionStyle}" />
+							<TextBlock Text="{x:Bind VM.PraydogInstalled, Mode=OneWay}" Style="{StaticResource MetadataValueStyle}" />
+						</StackPanel>
 
-					<StackPanel Grid.Column="2" VerticalAlignment="Center">
-						<TextBlock Text="Latest version" Style="{StaticResource MetadataCaptionStyle}" />
-						<TextBlock Text="{x:Bind VM.PraydogLatest, Mode=OneWay}" Style="{StaticResource MetadataValueStyle}" />
-					</StackPanel>
+						<StackPanel Grid.Column="2" VerticalAlignment="Center">
+							<TextBlock Text="Latest version" Style="{StaticResource MetadataCaptionStyle}" />
+							<TextBlock Text="{x:Bind VM.PraydogLatest, Mode=OneWay}" Style="{StaticResource MetadataValueStyle}" />
+						</StackPanel>
 
-					<StackPanel Grid.Column="3" Style="{StaticResource BackendActionsStyle}">
-						<ctl:IconButton Glyph="&#xE896;" Label="Update/Change" Click="UpdateUEVRPraydog_Click" />
-						<HyperlinkButton NavigateUri="https://www.patreon.com/praydog" ToolTipService.ToolTip="Donate on Patreon" Padding="0">
-							<StackPanel Orientation="Horizontal" Spacing="6">
-								<TextBlock Text="Support Praydog" />
-								<FontIcon Glyph="&#xE8A7;" FontSize="12" VerticalAlignment="Center" />
-							</StackPanel>
-						</HyperlinkButton>
-					</StackPanel>
-				</Grid>
-			</Border>
+						<StackPanel Grid.Column="3" Style="{StaticResource BackendActionsStyle}">
+							<ctl:IconButton Glyph="&#xE896;" Label="Update/Change" Click="UpdateUEVRPraydog_Click" />
+							<HyperlinkButton NavigateUri="https://www.patreon.com/praydog" ToolTipService.ToolTip="Donate on Patreon" Padding="0">
+								<StackPanel Orientation="Horizontal" Spacing="6">
+									<TextBlock Text="Support Praydog" />
+									<FontIcon Glyph="&#xE8A7;" FontSize="12" VerticalAlignment="Center" />
+								</StackPanel>
+							</HyperlinkButton>
+						</StackPanel>
+					</Grid>
+				</Border>
 
-			<Border Style="{StaticResource BackendCardStyle}">
-				<Grid ColumnDefinitions="*,200,200,180" ColumnSpacing="32">
-					<StackPanel Grid.Column="0">
-						<TextBlock Text="JoeyHodge" Style="{StaticResource BackendTitleStyle}" />
-						<TextBlock Style="{StaticResource BackendDescriptionStyle}">
+				<Border Style="{StaticResource BackendCardStyle}">
+					<Grid ColumnDefinitions="*,200,200,180" ColumnSpacing="32">
+						<StackPanel Grid.Column="0">
+							<TextBlock Text="JoeyHodge" Style="{StaticResource BackendTitleStyle}" />
+							<TextBlock Style="{StaticResource BackendDescriptionStyle}">
 							Enhances compatibility with certain games using very new Unreal Engine versions.
-						</TextBlock>
-					</StackPanel>
+							</TextBlock>
+						</StackPanel>
 
-					<StackPanel Grid.Column="1" VerticalAlignment="Center">
-						<TextBlock Text="Installed version" Style="{StaticResource MetadataCaptionStyle}" />
-						<TextBlock Text="{x:Bind VM.JoeyHodgeInstalled, Mode=OneWay}" Style="{StaticResource MetadataValueStyle}" />
-					</StackPanel>
+						<StackPanel Grid.Column="1" VerticalAlignment="Center">
+							<TextBlock Text="Installed version" Style="{StaticResource MetadataCaptionStyle}" />
+							<TextBlock Text="{x:Bind VM.JoeyHodgeInstalled, Mode=OneWay}" Style="{StaticResource MetadataValueStyle}" />
+						</StackPanel>
 
-					<StackPanel Grid.Column="2" VerticalAlignment="Center">
-						<TextBlock Text="Latest version" Style="{StaticResource MetadataCaptionStyle}" />
-						<TextBlock Text="{x:Bind VM.JoeyHodgeLatest, Mode=OneWay}" Style="{StaticResource MetadataValueStyle}" />
-					</StackPanel>
+						<StackPanel Grid.Column="2" VerticalAlignment="Center">
+							<TextBlock Text="Latest version" Style="{StaticResource MetadataCaptionStyle}" />
+							<TextBlock Text="{x:Bind VM.JoeyHodgeLatest, Mode=OneWay}" Style="{StaticResource MetadataValueStyle}" />
+						</StackPanel>
 
-					<StackPanel Grid.Column="3" Style="{StaticResource BackendActionsStyle}">
-						<ctl:IconButton Glyph="&#xE896;" Label="Update/Change" Click="UpdateUEVRJoeyHodge_Click" />
-					</StackPanel>
-				</Grid>
-			</Border>
+						<StackPanel Grid.Column="3" Style="{StaticResource BackendActionsStyle}">
+							<ctl:IconButton Glyph="&#xE896;" Label="Update/Change" Click="UpdateUEVRJoeyHodge_Click" />
+						</StackPanel>
+					</Grid>
+				</Border>
 
-			<Border Style="{StaticResource BackendCardStyle}">
-				<Grid ColumnDefinitions="*,200,200,180" ColumnSpacing="32">
-					<StackPanel Grid.Column="0">
-						<TextBlock Text="AFW" Style="{StaticResource BackendTitleStyle}" />
-						<TextBlock Style="{StaticResource BackendDescriptionStyle}">
+
+				<Border Style="{StaticResource BackendCardStyle}">
+					<Grid ColumnDefinitions="*,200,200,180" ColumnSpacing="32">
+						<StackPanel Grid.Column="0">
+							<TextBlock Text="LetMeInVR" Style="{StaticResource BackendTitleStyle}" />
+							<TextBlock Style="{StaticResource BackendDescriptionStyle}">A UEVR fork with newer Unreal Engine compatibility and alternate frame warping.</TextBlock>
+						</StackPanel>
+						<StackPanel Grid.Column="1" VerticalAlignment="Center">
+							<TextBlock Text="Installed version" Style="{StaticResource MetadataCaptionStyle}" />
+							<TextBlock Text="{x:Bind VM.LetMeInVRInstalled, Mode=OneWay}" Style="{StaticResource MetadataValueStyle}" />
+						</StackPanel>
+						<StackPanel Grid.Column="2" VerticalAlignment="Center">
+							<TextBlock Text="Latest version" Style="{StaticResource MetadataCaptionStyle}" />
+							<TextBlock Text="{x:Bind VM.LetMeInVRLatest, Mode=OneWay}" Style="{StaticResource MetadataValueStyle}" />
+						</StackPanel>
+						<StackPanel Grid.Column="3" Style="{StaticResource BackendActionsStyle}">
+							<ctl:IconButton Glyph="&#xE896;" Label="Update/Change" Click="UpdateUEVRLetMeInVR_Click" />
+							<HyperlinkButton NavigateUri="https://github.com/letmein-vr/UEVR/releases" Content="Release notes" Padding="0" />
+						</StackPanel>
+					</Grid>
+				</Border>
+
+				<Border Style="{StaticResource BackendCardStyle}">
+					<Grid ColumnDefinitions="*,200,200,180" ColumnSpacing="32">
+						<StackPanel Grid.Column="0">
+							<TextBlock Text="AFW" Style="{StaticResource BackendTitleStyle}" />
+							<TextBlock Style="{StaticResource BackendDescriptionStyle}">
 							Modified version of both Praydog and JoeyHodge backends to add alternative frame warping (AFW). Boosts performance in games that support DirectX 12. Increases VRAM usage and may add some visual artifacts.
-						</TextBlock>
-					</StackPanel>
+							</TextBlock>
+						</StackPanel>
 
-					<StackPanel Grid.Column="1" VerticalAlignment="Center">
-						<TextBlock Text="Installed version" Style="{StaticResource MetadataCaptionStyle}" />
-						<TextBlock Text="{x:Bind VM.PureDarkInstalled, Mode=OneWay}" Style="{StaticResource MetadataValueStyle}" />
-					</StackPanel>
+						<StackPanel Grid.Column="1" VerticalAlignment="Center">
+							<TextBlock Text="Installed version" Style="{StaticResource MetadataCaptionStyle}" />
+							<TextBlock Text="{x:Bind VM.PureDarkInstalled, Mode=OneWay}" Style="{StaticResource MetadataValueStyle}" />
+						</StackPanel>
 
-					<StackPanel Grid.Column="2" VerticalAlignment="Center">
-						<TextBlock Text="Latest version" Style="{StaticResource MetadataCaptionStyle}" />
-						<TextBlock Text="{x:Bind VM.PureDarkLatest, Mode=OneWay}" Style="{StaticResource MetadataValueStyle}" />
-					</StackPanel>
+						<StackPanel Grid.Column="2" VerticalAlignment="Center">
+							<TextBlock Text="Latest version" Style="{StaticResource MetadataCaptionStyle}" />
+							<TextBlock Text="{x:Bind VM.PureDarkLatest, Mode=OneWay}" Style="{StaticResource MetadataValueStyle}" />
+						</StackPanel>
 
-					<StackPanel Grid.Column="3" Style="{StaticResource BackendActionsStyle}">
-						<ctl:IconButton Glyph="&#xE896;" Label="Update/Change" Click="UpdateUEVRPureDark_Click" />
-						<HyperlinkButton NavigateUri="https://www.patreon.com/PureDark" ToolTipService.ToolTip="Donate on Patreon" Padding="0">
-							<StackPanel Orientation="Horizontal" Spacing="6">
-								<TextBlock Text="Support PureDark" />
-								<FontIcon Glyph="&#xE8A7;" FontSize="12" VerticalAlignment="Center" />
-							</StackPanel>
-						</HyperlinkButton>
-					</StackPanel>
-				</Grid>
-			</Border>
+						<StackPanel Grid.Column="3" Style="{StaticResource BackendActionsStyle}">
+							<ctl:IconButton Glyph="&#xE896;" Label="Update/Change" Click="UpdateUEVRPureDark_Click" />
+							<HyperlinkButton NavigateUri="https://www.patreon.com/PureDark" ToolTipService.ToolTip="Donate on Patreon" Padding="0">
+								<StackPanel Orientation="Horizontal" Spacing="6">
+									<TextBlock Text="Support PureDark" />
+									<FontIcon Glyph="&#xE8A7;" FontSize="12" VerticalAlignment="Center" />
+								</StackPanel>
+							</HyperlinkButton>
+						</StackPanel>
+					</Grid>
+				</Border>
 
-			<Border Style="{StaticResource BackendCardStyle}">
-				<Grid ColumnDefinitions="*,200,200,180" ColumnSpacing="32">
-					<StackPanel Grid.Column="0">
-						<TextBlock Text="Dortamur" Style="{StaticResource BackendTitleStyle}" />
-						<TextBlock Style="{StaticResource BackendDescriptionStyle}">
+				<Border Style="{StaticResource BackendCardStyle}">
+					<Grid ColumnDefinitions="*,200,200,180" ColumnSpacing="32">
+						<StackPanel Grid.Column="0">
+							<TextBlock Text="Dortamur" Style="{StaticResource BackendTitleStyle}" />
+							<TextBlock Style="{StaticResource BackendDescriptionStyle}">
 							Backend to fix the game "Satisfactory" (and possibly others).
-						</TextBlock>
-					</StackPanel>
+							</TextBlock>
+						</StackPanel>
 
-					<StackPanel Grid.Column="1" VerticalAlignment="Center">
-						<TextBlock Text="Installed version" Style="{StaticResource MetadataCaptionStyle}" />
-						<TextBlock Text="{x:Bind VM.DortamurInstalled, Mode=OneWay}" Style="{StaticResource MetadataValueStyle}" />
-					</StackPanel>
+						<StackPanel Grid.Column="1" VerticalAlignment="Center">
+							<TextBlock Text="Installed version" Style="{StaticResource MetadataCaptionStyle}" />
+							<TextBlock Text="{x:Bind VM.DortamurInstalled, Mode=OneWay}" Style="{StaticResource MetadataValueStyle}" />
+						</StackPanel>
 
-					<StackPanel Grid.Column="2" VerticalAlignment="Center">
-						<TextBlock Text="Latest version" Style="{StaticResource MetadataCaptionStyle}" />
-						<TextBlock Text="{x:Bind VM.DortamurLatest, Mode=OneWay}" Style="{StaticResource MetadataValueStyle}" />
-					</StackPanel>
+						<StackPanel Grid.Column="2" VerticalAlignment="Center">
+							<TextBlock Text="Latest version" Style="{StaticResource MetadataCaptionStyle}" />
+							<TextBlock Text="{x:Bind VM.DortamurLatest, Mode=OneWay}" Style="{StaticResource MetadataValueStyle}" />
+						</StackPanel>
 
-					<StackPanel Grid.Column="3" Style="{StaticResource BackendActionsStyle}">
-						<ctl:IconButton Glyph="&#xE896;" Label="Update/Change" Click="UpdateUEVRDortamur_Click" />
-						<HyperlinkButton NavigateUri="https://ko-fi.com/dortamur" ToolTipService.ToolTip="Donate on Ko-fi" Padding="0">
-							<StackPanel Orientation="Horizontal" Spacing="6">
-								<TextBlock Text="Support Dortamur" />
-								<FontIcon Glyph="&#xE8A7;" FontSize="12" VerticalAlignment="Center" />
-							</StackPanel>
-						</HyperlinkButton>
-					</StackPanel>
-				</Grid>
-			</Border>
-		</StackPanel>
+						<StackPanel Grid.Column="3" Style="{StaticResource BackendActionsStyle}">
+							<ctl:IconButton Glyph="&#xE896;" Label="Update/Change" Click="UpdateUEVRDortamur_Click" />
+							<HyperlinkButton NavigateUri="https://ko-fi.com/dortamur" ToolTipService.ToolTip="Donate on Ko-fi" Padding="0">
+								<StackPanel Orientation="Horizontal" Spacing="6">
+									<TextBlock Text="Support Dortamur" />
+									<FontIcon Glyph="&#xE8A7;" FontSize="12" VerticalAlignment="Center" />
+								</StackPanel>
+							</HyperlinkButton>
+						</StackPanel>
+					</Grid>
+				</Border>
+
+			</StackPanel>
+		</ScrollViewer>
 
 		<ctl:IconButton Grid.Row="3" Glyph="&#xE896;" Label="Update all to latest version" Click="UpdateAll_Click" />
 

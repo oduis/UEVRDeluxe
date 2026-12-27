@@ -81,7 +81,7 @@
 							<RadioButton Tag="3">
 								<StackPanel>
 									<TextBlock>Alternate Frame Warping (AFW)</TextBlock>
-									<TextBlock Style="{StaticResource styHelpText}">Only use with PureDark's UEVR backend and if the game supports DirectX 12. Can boost performance while increasing VRAM usage and potentially causing visual glitches.</TextBlock>
+									<TextBlock Style="{StaticResource styHelpText}">Only use with PureDark's or LetMeInVR's UEVR backend and if the game supports DirectX 12. Can boost performance while increasing VRAM usage and potentially causing visual glitches.</TextBlock>
 								</StackPanel>
 							</RadioButton>
 
@@ -307,6 +307,12 @@
 									<StackPanel>
 										<TextBlock>Dortamur</TextBlock>
 										<TextBlock Style="{StaticResource styHelpText}">Backend to fix the game "Satisfactory" (and possibly others)</TextBlock>
+									</StackPanel>
+								</RadioButton>
+								<RadioButton Tag="5">
+									<StackPanel>
+										<TextBlock>LetMeInVR</TextBlock>
+										<TextBlock Style="{StaticResource styHelpText}">UEVR fork with newer Unreal Engine compatibility and alternate frame warping.</TextBlock>
 									</StackPanel>
 								</RadioButton>
 							</StackPanel>

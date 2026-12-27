@@ -159,6 +159,7 @@ public sealed partial class GamePage : Page {
 					UEVRBackendConstants.BACKEND_NAME_PUREDARK_NIGHTLY => Injector.GetInstalledUEVRPureDarkName(),
 					UEVRBackendConstants.BACKEND_NAME_PUREDARK_JOEYHODGE => Injector.GetInstalledUEVRPureDarkName(),
 					UEVRBackendConstants.BACKEND_NAME_DORTAMUR => Injector.GetInstalledUEVRDortamurName(),
+					UEVRBackendConstants.BACKEND_NAME_LETMEINVR => Injector.GetInstalledUEVRLetMeInVRName(),
 					_ => UEVRBackendConstants.BACKEND_FOLDER_PRAYDOG
 				};
 
@@ -266,6 +267,7 @@ public sealed partial class GamePage : Page {
 				UEVRBackendConstants.BACKEND_NAME_PUREDARK_NIGHTLY => UEVRBackendConstants.BACKEND_FOLDER_PUREDARK_NIGHTLY,
 				UEVRBackendConstants.BACKEND_NAME_PUREDARK_JOEYHODGE => UEVRBackendConstants.BACKEND_FOLDER_PUREDARK_JOEYHODGE,
 				UEVRBackendConstants.BACKEND_NAME_DORTAMUR => UEVRBackendConstants.BACKEND_FOLDER_DORTAMUR,
+				UEVRBackendConstants.BACKEND_NAME_LETMEINVR => UEVRBackendConstants.BACKEND_FOLDER_LETMEINVR,
 				_ => UEVRBackendConstants.BACKEND_FOLDER_PRAYDOG
 			};
 

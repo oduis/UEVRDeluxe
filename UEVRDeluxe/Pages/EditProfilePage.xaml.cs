@@ -59,6 +59,7 @@ public sealed partial class EditProfilePage : Page {
 				case UEVRBackendConstants.BACKEND_NAME_PUREDARK_NIGHTLY: SetRadioButtonValue(spUEVRBackend, "2"); break;
 				case UEVRBackendConstants.BACKEND_NAME_PUREDARK_JOEYHODGE: SetRadioButtonValue(spUEVRBackend, "3"); break;
 				case UEVRBackendConstants.BACKEND_NAME_DORTAMUR: SetRadioButtonValue(spUEVRBackend, "4"); break;
+				case UEVRBackendConstants.BACKEND_NAME_LETMEINVR: SetRadioButtonValue(spUEVRBackend, "5"); break;
 				default: SetRadioButtonValue(spUEVRBackend, "0"); break;
 			}
 
@@ -191,6 +192,7 @@ public sealed partial class EditProfilePage : Page {
 			"2" => UEVRBackendConstants.BACKEND_NAME_PUREDARK_NIGHTLY,
 			"3" => UEVRBackendConstants.BACKEND_NAME_PUREDARK_JOEYHODGE,
 			"4" => UEVRBackendConstants.BACKEND_NAME_DORTAMUR,
+			"5" => UEVRBackendConstants.BACKEND_NAME_LETMEINVR,
 			_ => null  // Praydog, default
 		};
 

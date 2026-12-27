@@ -199,6 +199,21 @@ class Injector {
 		=> GetInstalledUEVRReleaseName(UEVRBackendConstants.BACKEND_FOLDER_DORTAMUR);
 	#endregion
 
+	#region * LetMeInVR's UEVR
+	static string cachedLatestLetMeInVRName;
+
+	public static async Task<string> ReadLatestUEVRLetMeInVRVersionAsync() {
+		if (cachedLatestLetMeInVRName != null) return cachedLatestLetMeInVRName;
+
+		cachedLatestLetMeInVRName = await ReadLatestUEVRReleaseVersionAsync(UEVRBackendConstants.LATEST_LETMEINVR_URL);
+		return cachedLatestLetMeInVRName;
+	}
+
+	/// <summary>Currently installed LetMeInVR UEVR version, or NULL if not downloaded.</summary>
+	public static string GetInstalledUEVRLetMeInVRName()
+		=> GetInstalledUEVRReleaseName(UEVRBackendConstants.BACKEND_FOLDER_LETMEINVR);
+	#endregion
+
 	#region * Helpers
 	public static async Task<bool> CheckAllUEVRBackendLatestAsync() {
 		int? currentNightlyNumber = GetInstalledUEVRNightlyNumber();
@@ -251,6 +266,18 @@ class Injector {
 		}
 
 		if (!string.Equals(currentDortamurName, latestDortamurName, StringComparison.OrdinalIgnoreCase)) return false;
+
+		string currentLetMeInVRName = GetInstalledUEVRLetMeInVRName();
+		if (currentLetMeInVRName == null) return false;
+		string latestLetMeInVRName;
+		try {
+			latestLetMeInVRName = await ReadLatestUEVRLetMeInVRVersionAsync();
+		} catch (Exception ex) {
+			Logger.Log.LogError(ex, "Failed to read latest UEVR LetMeInVR version");
+			return false;
+		}
+
+		if (!string.Equals(currentLetMeInVRName, latestLetMeInVRName, StringComparison.OrdinalIgnoreCase)) return false;
 		return true;
 	}
 

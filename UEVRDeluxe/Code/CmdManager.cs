@@ -33,6 +33,11 @@ static class CmdManager {
 	public static async Task UpdateDortamurBackendAsync(string name)
 		=> await RunAsync($"{UEVRCmdArgs.UPDATE_DORTAMUR_BACKEND} \"{name}\"");
 
+	/// <summary>Wrapper to update the backend for LetMeInVR using the elevated helper command.</summary>
+	/// <param name="name">Tag name.</param>
+	public static async Task UpdateLetMeInVRBackendAsync(string name)
+		=> await RunAsync($"{UEVRCmdArgs.UPDATE_LETMEINVR_BACKEND} \"{name}\"");
+
 	/// <summary>Install a profile by calling the elevated helper command.</summary>
 	public static Task InstallAsync(string profileRootFolder, string gameExeFolder) {
 		if (string.IsNullOrWhiteSpace(profileRootFolder)) throw new ArgumentException("profileRootFolder is required", nameof(profileRootFolder));

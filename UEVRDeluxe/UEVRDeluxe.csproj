@@ -11,7 +11,7 @@
     <UseWinUI>true</UseWinUI>
 		<EnableMsixTooling>true</EnableMsixTooling>
 		<Nullable>disable</Nullable>
-		<VersionPrefix>3.5.2.0</VersionPrefix>
+		<VersionPrefix>3.5.3.0</VersionPrefix>
 		<AssemblyVersion>$(VersionPrefix)</AssemblyVersion>
 		<FileVersion>$(VersionPrefix)</FileVersion>
 		<WindowsPackageType>None</WindowsPackageType>
@@ -118,12 +118,6 @@
       <Pack>True</Pack>
       <PackagePath>\</PackagePath>
     </None>
-    <None Update="Cmd\UEVRDeluxeCmd.exe">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="Cmd\UEVRDeluxeCmd.pdb">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
     <None Update="UEVR\Praydog\LuaVR.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -182,14 +176,38 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Cmd\" />
-    <Folder Include="Controls\" />
-  </ItemGroup>
+	<ItemGroup>
+		<Folder Include="Controls\" />
+	</ItemGroup>
 	<PropertyGroup>
-		<PreBuildEvent Condition="'$(Configuration)' == 'Debug'">copy "$(SolutionDir)UEVRDeluxeCmd\bin\Debug\net10.0\*.*" "$(SolutionDir)UEVRDeluxe\Cmd\" /Y</PreBuildEvent>
-		<PreBuildEvent Condition="'$(Configuration)' == 'Release'">copy "$(SolutionDir)UEVRDeluxeCmd\bin\Release\net10.0\*.*" "$(SolutionDir)UEVRDeluxe\Cmd\" /Y</PreBuildEvent>
+		<CmdProjectDir>$(MSBuildProjectDirectory)\..\UEVRDeluxeCmd</CmdProjectDir>
+		<CmdBinDir>$(CmdProjectDir)\bin\$(Configuration)\net10.0</CmdBinDir>
+		<CmdPublishDir>$(CmdProjectDir)\bin\Release\Publish</CmdPublishDir>
 	</PropertyGroup>
+	<!-- Build UEVRDeluxeCmd first, then copy its output next to UEVRDeluxe (Cmd\). -->
+	<Target Name="CopyCmdHelper" AfterTargets="Build">
+		<MSBuild Projects="$(CmdProjectDir)\UEVRDeluxeCmd.csproj" Targets="Restore;Build" Properties="Configuration=$(Configuration);Platform=AnyCPU;TargetFramework=net10.0" />
+		<CreateItem Include="$(CmdBinDir)\*">
+			<Output TaskParameter="Include" ItemName="CmdHelperFiles" />
+		</CreateItem>
+		<Copy SourceFiles="@(CmdHelperFiles)" DestinationFiles="@(CmdHelperFiles->'$(OutputPath)Cmd\%(Filename)%(Extension)')" />
+	</Target>
+	<!-- On publish, (re)publish UEVRDeluxeCmd as a single-file self-contained exe and copy it into the publish folder. -->
+	<Target Name="CopyCmdHelperToPublish" AfterTargets="Publish">
+		<Exec Command="dotnet publish $(CmdProjectDir)\UEVRDeluxeCmd.csproj -c Release -p:PublishProfile=FolderProfile --nologo" Condition="'$(Configuration)' == 'Release'" />
+		<MSBuild Projects="$(CmdProjectDir)\UEVRDeluxeCmd.csproj" Targets="Restore;Build" Properties="Configuration=$(Configuration);Platform=AnyCPU;TargetFramework=net10.0" Condition="'$(Configuration)' != 'Release'" />
+		<CreateItem Include="$(PublishDir)Cmd\*.dll;$(PublishDir)Cmd\*.deps.json;$(PublishDir)Cmd\*.runtimeconfig*.json" Condition="'$(Configuration)' == 'Release'">
+			<Output TaskParameter="Include" ItemName="CmdPublishStaleFiles" />
+		</CreateItem>
+		<Delete Files="@(CmdPublishStaleFiles)" Condition="'$(Configuration)' == 'Release'" />
+		<CreateItem Include="$(CmdPublishDir)\*" Condition="'$(Configuration)' == 'Release'">
+			<Output TaskParameter="Include" ItemName="CmdPublishFiles" />
+		</CreateItem>
+		<CreateItem Include="$(CmdBinDir)\*" Condition="'$(Configuration)' != 'Release'">
+			<Output TaskParameter="Include" ItemName="CmdPublishFiles" />
+		</CreateItem>
+		<Copy SourceFiles="@(CmdPublishFiles)" DestinationFiles="@(CmdPublishFiles->'$(PublishDir)Cmd\%(Filename)%(Extension)')" />
+	</Target>
   <PropertyGroup Label="Globals">
     <WebView2EnableCsWinRTProjection>True</WebView2EnableCsWinRTProjection>
   </PropertyGroup>
@@ -213,7 +231,6 @@
     <PackageIcon>UEVR2.png</PackageIcon>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
     <Title>UEVR Easy Injector</Title>
-    <PreBuildEvent>copy "$(SolutionDir)UEVRDeluxeCmd\bin\Release\Publish\*.*" "$(SolutionDir)UEVRDeluxe\Cmd\" /Y</PreBuildEvent>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <Optimize>False</Optimize>

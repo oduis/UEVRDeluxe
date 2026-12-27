@@ -73,6 +73,14 @@ public sealed partial class UEVRBackendsPage : Page {
 			Logger.Log.LogError(ex, "Failed to read latest UEVR Dortamur version");
 			VM.DortamurLatest = "<unknown>";
 		}
+
+		VM.LetMeInVRInstalled = Injector.GetInstalledUEVRLetMeInVRName() ?? NOT_INSTALLED;
+		try {
+			VM.LetMeInVRLatest = await Injector.ReadLatestUEVRLetMeInVRVersionAsync();
+		} catch (Exception ex) {
+			Logger.Log.LogError(ex, "Failed to read latest UEVR LetMeInVR version");
+			VM.LetMeInVRLatest = "<unknown>";
+		}
 	}
 
 	async Task<int?> ShowUpdateNightlyDialogAsync(int? installedNightlyNumber, int latestNightlyNumber) {
@@ -186,7 +194,7 @@ public sealed partial class UEVRBackendsPage : Page {
 		spMain.Children.Add(errorText);
 
 		var dialog = new ContentDialog {
-			Title = "Update JoeHodge Backend to", XamlRoot = this.XamlRoot,
+			Title = "Update UEVR Backend to", XamlRoot = this.XamlRoot,
 			PrimaryButtonText = "Update", CloseButtonText = "Cancel",
 			Content = spMain
 		};
@@ -292,6 +300,33 @@ public sealed partial class UEVRBackendsPage : Page {
 			await VM.HandleExceptionAsync(this.XamlRoot, ex, "Download UEVR Dortamur");
 		}
 	}
+
+	async void UpdateUEVRLetMeInVR_Click(object sender, RoutedEventArgs e) {
+		try {
+			VM.IsLoading = true;
+
+			string latestName = await Injector.ReadLatestUEVRLetMeInVRVersionAsync();
+			string installedName = Injector.GetInstalledUEVRLetMeInVRName();
+
+			string tagName = await ShowUpdateNonPrayDogDialogAsync(installedName, latestName, "e.g. 2026-12-26");
+			if (tagName == null) { VM.IsLoading = false; return; }
+
+			Logger.Log.LogInformation($"Starting UEVR LetMeInVR update (version: {tagName})");
+
+			await CmdManager.UpdateLetMeInVRBackendAsync(tagName);
+			await RefreshVersionLabelsAsync();
+
+			VM.IsLoading = false;
+
+			await new ContentDialog {
+				Title = "UEVR LetMeInVR", CloseButtonText = "OK", XamlRoot = this.XamlRoot,
+				Content = "Updated successfully"
+			}.ShowAsync();
+		} catch (Exception ex) {
+			VM.IsLoading = false;
+			await VM.HandleExceptionAsync(this.XamlRoot, ex, "Download UEVR LetMeInVR");
+		}
+	}
 	#endregion
 
 	async void UpdateAll_Click(object sender, RoutedEventArgs e) {
@@ -314,6 +349,11 @@ public sealed partial class UEVRBackendsPage : Page {
 			}
 			if (VM.DortamurInstalled != VM.DortamurLatest) {
 				await CmdManager.UpdateDortamurBackendAsync(VM.DortamurLatest);
+				anyUpdate = true;
+			}
+			if (VM.LetMeInVRInstalled != VM.LetMeInVRLatest) {
+				if (VM.LetMeInVRLatest == "<unknown>") throw new Exception("Could not determine the latest LetMeInVR version");
+				await CmdManager.UpdateLetMeInVRBackendAsync(VM.LetMeInVRLatest);
 				anyUpdate = true;
 			}
 

@@ -37,6 +37,10 @@ class Program {
 					await UpdateDortamurBackendAsync(args[2]);
 					break;
 
+				case UEVRCmdArgs.UPDATE_LETMEINVR_BACKEND:
+					await UpdateLetMeInVRBackendAsync(args[2]);
+					break;
+
 				case UEVRCmdArgs.INSTALL_PROFILE:
 					if (args.Length < 4) throw new Exception("INSTALLPROFILE requires profileRootFolder and gameExeFolder parameters");
 					await InstallProfileAsync(args[2], args[3]);
@@ -192,6 +196,30 @@ class Program {
 
 		await DownloadUpackZipDllsAsync(client, fullUrl, backendFolder);
 
+		File.WriteAllText(versionFilePath, fullUrl);
+	}
+	#endregion
+
+	#region UpdateLetMeInVRBackendAsync
+	/// <summary>Update the LetMeInVR backend from GitHub.</summary>
+	public static async Task UpdateLetMeInVRBackendAsync(string name) {
+		string prayDogBackendFolder = Path.Combine(UEVRBaseDir, UEVRBackendConstants.BACKEND_FOLDER_PRAYDOG);
+		string backendFolder = Path.Combine(UEVRBaseDir, UEVRBackendConstants.BACKEND_FOLDER_LETMEINVR);
+		string versionFilePath = Path.Combine(backendFolder, UEVRBackendConstants.VERSION_FILENAME);
+		string fullUrl = string.Format(UEVRBackendConstants.DOWNLOAD_LETMEINVR_URL, Uri.EscapeDataString(name));
+
+		using var client = new HttpClient();
+		byte[] backendData = await client.GetByteArrayAsync(fullUrl);
+		Directory.CreateDirectory(backendFolder);
+
+		foreach (string dllPath in Directory.GetFiles(prayDogBackendFolder, "*.dll")) {
+			if (!dllPath.EndsWith(UEVRBackendConstants.BACKEND_DLL_NAME, StringComparison.OrdinalIgnoreCase)) {
+				string destFile = Path.Combine(backendFolder, Path.GetFileName(dllPath));
+				File.Copy(dllPath, destFile, true);
+			}
+		}
+
+		File.WriteAllBytes(Path.Combine(backendFolder, UEVRBackendConstants.BACKEND_DLL_NAME), backendData);
 		File.WriteAllText(versionFilePath, fullUrl);
 	}
 	#endregion

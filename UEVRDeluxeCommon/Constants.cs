@@ -29,6 +29,7 @@ public static class UEVRBackendConstants {
 	public const string BACKEND_NAME_PUREDARK_NIGHTLY = "PureDarkNightly";
 	public const string BACKEND_NAME_PUREDARK_JOEYHODGE = "PureDarkJoeyHodge";
 	public const string BACKEND_NAME_DORTAMUR = "Dortamur";
+	public const string BACKEND_NAME_LETMEINVR = "LetMeInVR";
 
 	public const string BACKEND_DLL_NAME = "UEVRBackend.dll";
 
@@ -37,6 +38,7 @@ public static class UEVRBackendConstants {
 	public const string BACKEND_FOLDER_PUREDARK_NIGHTLY = "PureDark_Nightly";
 	public const string BACKEND_FOLDER_PUREDARK_JOEYHODGE = "PureDark_JoeyHodge";
 	public const string BACKEND_FOLDER_DORTAMUR = "Dortamur";
+	public const string BACKEND_FOLDER_LETMEINVR = "LetMeInVR";
 
 	// Local file that stores the URL of the downloaded backend
 	public const string VERSION_FILENAME = "UEVRVersion.txt";
@@ -57,6 +59,9 @@ public static class UEVRBackendConstants {
 
 	public const string LATEST_DORTAMUR_URL = "https://github.com/dortamur/satisfactory-uevr-enhancements/releases/latest";
 	public const string DOWNLOAD_DORTAMUR_URL = "https://github.com/dortamur/satisfactory-uevr-enhancements/releases/download/{0}/UEVR-Satisfactory-fix.zip";
+
+	public const string LATEST_LETMEINVR_URL = "https://github.com/letmein-vr/UEVR/releases/latest";
+	public const string DOWNLOAD_LETMEINVR_URL = "https://github.com/letmein-vr/UEVR/releases/download/{0}/UEVRBackend.dll";
 }
 
 /// <summary>Command names used by the elevated helper EXE (UEVRDeluxeCmd)</summary>
@@ -65,6 +70,7 @@ public static class UEVRCmdArgs {
 	public const string UPDATE_JOEYHODGE_BACKEND = "UPDATEJOEYHODGEBACKEND";
 	public const string UPDATE_PUREDARK_BACKENDS = "UPDATEPUREDARKBACKENDS";
 	public const string UPDATE_DORTAMUR_BACKEND = "UPDATEDORTAMURBACKEND";
+	public const string UPDATE_LETMEINVR_BACKEND = "UPDATELETMEINVRBACKEND";
 	public const string INSTALL_PROFILE = "INSTALLPROFILE";
 	public const string UNINSTALL_PROFILE = "UNINSTALLPROFILE";
 }

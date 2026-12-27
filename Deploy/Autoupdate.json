@@ -1,6 +1,6 @@
 {
 	"app": "UEVR Easy Injector",
-	"version": "3.5.2.0",
-	"releaseNotes": "Stability improvements for voice commands (Atomic Heart)",
+	"version": "3.5.3.0",
+	"releaseNotes": "Added Letmeinvr UEVR backend",
 	"webURL": "https://github.com/oduis/UEVRDeluxe/releases/"
 }

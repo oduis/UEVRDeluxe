@@ -33,7 +33,7 @@ public class ProfileMeta {
 	[JsonPropertyName("authorName")]
 	public string AuthorName { get; set; }
 
-	/// <summary>If empty: default praydog. Otherwise can be "JoeyHodge"</summary>
+	/// <summary>If empty: default Praydog; otherwise a backend name from UEVRBackendConstants.</summary>
 	[JsonPropertyName("uevrBackendName")]
 	public string UEVRBackendName { get; set; }
 
